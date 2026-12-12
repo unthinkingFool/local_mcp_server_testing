@@ -3,6 +3,7 @@ import os
 import sqlite3
 
 DB_PATH=os.path.join(os.path.dirname(__file__),"expenses.db")
+CATEGORY_PATH=os.path.join(os.path.dirname(__file__),"categories.json")
 
 mcp=FastMCP("ExpenseTracker")
 
@@ -109,7 +110,28 @@ def edit_expense(
 
         return {"status": "ok", "id": id}
 
+@mcp.tool
+def delete_expense(id:int):
+    """DELET ANY EXXPENSE"""
+    with sqlite3.connect(DB_PATH) as c:
+        cur=c.execute(
+            """
+            DELETE FROM expenses WHERE id=?
+            """,
+            (id,)
+        )
+
+    return {"status":"ok","deleted_rows":cur.rowcount}
+
 # --------------------- end of mcp tools -----------------------------------
+
+# --------------------------------- mcp resources -------------------------
+@mcp.resource("expense://categories", mime_type="application/json")
+def categories():
+    with open(CATEGORY_PATH,"r",encoding="utf-8") as f:
+        return f.read()
+
+# ----------------------------- end of mcp resources --------------------
 
 if __name__=="__main__":
     mcp.run()
